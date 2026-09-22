@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Parcel-o-rama: a QGIS plugin to split parcels by area"
+type: software
+authors:
+  - family-names: "Ibarra-Marinas"
+    given-names: "Daniel"
+    orcid: "https://orcid.org/0000-0003-3683-4456"
+    email: "daniel.ibarra@uat.edu.mx"
+    affiliation: "Universidad Autónoma de Tamaulipas, Facultad de Ingeniería y Ciencias"
+version: "0.5.1"
+license: GPL-2.0-or-later
+repository-code: "https://github.com/adanielibarra/parcelorama"
+url: "https://github.com/adanielibarra/parcelorama"
+abstract: >-
+  Parcel-o-rama is a QGIS plugin that splits polygon parcels so that the
+  pieces have given areas, finding the position of the cut by bisection.
+  It offers seven Processing tools (Split, Equal, Percent, Strip,
+  Perpendicular, Pivot and Boundary) and a map tool with preview, for
+  cadastral and planning work.
+keywords:
+  - QGIS
+  - plugin
+  - cadastre
+  - parcel subdivision
+  - GIS
