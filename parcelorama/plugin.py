@@ -41,7 +41,7 @@ class ParcelORamaPlugin:
         if checked:
             if self.dock is None:
                 self.dock = ParcelDock(self.iface.mainWindow())
-                self.iface.addDockWidget(Qt.RightDockWidgetArea, self.dock)
+                self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dock)
                 self.tool = ParcelMapTool(self.iface, self.dock)
                 self.tool.setAction(self.action)
             self.dock.show()

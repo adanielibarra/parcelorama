@@ -10,7 +10,7 @@ from qgis.PyQt.QtWidgets import (
     QLabel, QPushButton, QVBoxLayout, QWidget,
 )
 from qgis.core import (
-    QgsCoordinateTransform, QgsFeatureRequest, QgsGeometry, QgsProject,
+    Qgis, QgsCoordinateTransform, QgsFeatureRequest, QgsGeometry, QgsProject,
     QgsRectangle, QgsVectorLayer, QgsVectorLayerUtils, QgsWkbTypes, QgsPointXY,
 )
 from qgis.gui import QgsMapTool, QgsRubberBand
@@ -33,12 +33,12 @@ def _logo_label(filename, height=None, width=None):
     if pix.isNull():
         return None
     if width:
-        pix = pix.scaledToWidth(width, Qt.SmoothTransformation)
+        pix = pix.scaledToWidth(width, Qt.TransformationMode.SmoothTransformation)
     elif height:
-        pix = pix.scaledToHeight(height, Qt.SmoothTransformation)
+        pix = pix.scaledToHeight(height, Qt.TransformationMode.SmoothTransformation)
     lbl = QLabel()
     lbl.setPixmap(pix)
-    lbl.setAlignment(Qt.AlignCenter)
+    lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
     return lbl
 
 
@@ -122,7 +122,7 @@ class ParcelDock(QDockWidget):
         lay.addStretch()
 
         credits = QLabel(CREDITS)
-        credits.setAlignment(Qt.AlignCenter)
+        credits.setAlignment(Qt.AlignmentFlag.AlignCenter)
         credits.setOpenExternalLinks(True)
         credits.setStyleSheet("color: gray; font-size: 9pt;")
         lay.addWidget(credits)
@@ -186,7 +186,7 @@ class ParcelMapTool(QgsMapTool):
         p2 = self.toLayerCoordinates(self.layer, QgsPointXY(c.x() + r, c.y()))
         return p1.distance(p2)
 
-    def _msg(self, text, level=0):
+    def _msg(self, text, level=Qgis.MessageLevel.Info):
         self.iface.messageBar().pushMessage("Parcel-o-rama", text, level=level, duration=6)
 
     # --------------------------------------------------------------- eventos
@@ -194,7 +194,7 @@ class ParcelMapTool(QgsMapTool):
         layer = self.iface.activeLayer()
         if not isinstance(layer, QgsVectorLayer) or \
                 layer.geometryType() != QgsWkbTypes.PolygonGeometry:
-            self._msg(tr("The active layer must be a polygon layer / La capa activa tiene que ser de polígonos"), 1)
+            self._msg(tr("The active layer must be a polygon layer / La capa activa tiene que ser de polígonos"), Qgis.MessageLevel.Warning)
             return
 
         # ¿clic cerca del borde de la parcela actual? -> elegir lado
@@ -282,7 +282,7 @@ class ParcelMapTool(QgsMapTool):
     def preview(self):
         d = self.dock
         if self.feature is None or not self.sides:
-            self._msg(tr("Pick a parcel first / Primero elige una parcela"), 1)
+            self._msg(tr("Pick a parcel first / Primero elige una parcela"), Qgis.MessageLevel.Warning)
             return None
         side = self.sides[d.side_combo.currentIndex()]
         geom = self.feature.geometry()
@@ -311,7 +311,7 @@ class ParcelMapTool(QgsMapTool):
         layer = self.layer
         if not layer.isEditable():
             if not layer.startEditing():
-                self._msg(tr("The layer cannot be edited / No se puede editar la capa"), 2)
+                self._msg(tr("The layer cannot be edited / No se puede editar la capa"), Qgis.MessageLevel.Critical)
                 return
         new_is_target = self.dock.new_combo.currentIndex() == 0
         g_old = res["rest_geom"] if new_is_target else res["target_geom"]
@@ -324,7 +324,7 @@ class ParcelMapTool(QgsMapTool):
                                  "polygons: the cut is not applied, so no area is lost. Use Split "
                                  "in Processing / Una de las piezas ha quedado en varios trozos y "
                                  "la capa solo admite polígonos simples: no se aplica el corte "
-                                 "para no perder área. Usa Split de Processing"), 2)
+                                 "para no perder área. Usa Split de Processing"), Qgis.MessageLevel.Critical)
                     return
 
         layer.beginEditCommand(tr("Parcel-o-rama: split parcel / cortar parcela"))
@@ -340,11 +340,11 @@ class ParcelMapTool(QgsMapTool):
                 self._add_topo_points(layer, [g_old, g_new])
         except Exception as e:  # noqa
             layer.destroyEditCommand()
-            self._msg(str(e), 2)
+            self._msg(str(e), Qgis.MessageLevel.Critical)
             return
         layer.endEditCommand()
         layer.triggerRepaint()
-        self._msg(tr("Parcel split. Check and save the layer edits / Parcela cortada. Revisa y guarda los cambios de la capa"), 3)
+        self._msg(tr("Parcel split. Check and save the layer edits / Parcela cortada. Revisa y guarda los cambios de la capa"), Qgis.MessageLevel.Success)
         self.clear()
 
     def _add_topo_points(self, src_layer, geoms):
